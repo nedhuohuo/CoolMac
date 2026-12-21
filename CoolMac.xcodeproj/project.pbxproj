@@ -1,0 +1,536 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B10000010000000000000001 /* CoolMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000001 /* CoolMacApp.swift */; };
+		B10000010000000000000002 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000002 /* AppDelegate.swift */; };
+		B10000010000000000000003 /* IOHIDTemperatureReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000003 /* IOHIDTemperatureReader.swift */; };
+		B10000010000000000000004 /* SMCCommon.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000004 /* SMCCommon.swift */; };
+		B10000010000000000000005 /* SMCReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000005 /* SMCReader.swift */; };
+		B10000010000000000000006 /* HelperClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000006 /* HelperClient.swift */; };
+		B10000010000000000000010 /* StatusBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000013 /* StatusBarController.swift */; };
+		B10000010000000000000011 /* SystemLoadReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000014 /* SystemLoadReader.swift */; };
+		B10000010000000000000012 /* ProcessSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000015 /* ProcessSampler.swift */; };
+		B10000010000000000000013 /* ProcessTerminator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000016 /* ProcessTerminator.swift */; };
+		B10000010000000000000014 /* ConfigStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000017 /* ConfigStore.swift */; };
+		B10000010000000000000015 /* SleepWakeObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000018 /* SleepWakeObserver.swift */; };
+		B10000010000000000000016 /* CoolMacStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000019 /* CoolMacStore.swift */; };
+		B10000010000000000000017 /* MainPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000020 /* MainPopoverView.swift */; };
+		B10000010000000000000018 /* HardwareOverviewCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000021 /* HardwareOverviewCard.swift */; };
+		B10000010000000000000019 /* FanControlCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000022 /* FanControlCard.swift */; };
+		B10000010000000000000020 /* CurveEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000023 /* CurveEditorView.swift */; };
+		B10000010000000000000021 /* TopProcessesCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000024 /* TopProcessesCard.swift */; };
+		B10000010000000000000022 /* WhitelistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000025 /* WhitelistView.swift */; };
+		B10000010000000000000023 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000026 /* SettingsView.swift */; };
+		B10000010000000000000024 /* ConflictDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000027 /* ConflictDetector.swift */; };
+		B10000010000000000000025 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000028 /* NotificationManager.swift */; };
+		B10000010000000000000007 /* CoolMacCore in Frameworks */ = {isa = PBXBuildFile; productRef = P10000010000000000000001 /* CoolMacCore */; };
+		B10000010000000000000008 /* com.coolmac.helper in Embed Helper Tools */ = {isa = PBXBuildFile; fileRef = F20000010000000000000002 /* com.coolmac.helper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		B10000010000000000000009 /* com.coolmac.helper.plist in Embed LaunchDaemons */ = {isa = PBXBuildFile; fileRef = F10000010000000000000010 /* com.coolmac.helper.plist */; };
+
+		B20000010000000000000001 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000007 /* main.swift */; };
+		B20000010000000000000002 /* SMCWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000008 /* SMCWriter.swift */; };
+		B20000010000000000000003 /* HeartbeatWatchdog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000009 /* HeartbeatWatchdog.swift */; };
+		B20000010000000000000004 /* SMCCommon.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000010000000000000004 /* SMCCommon.swift */; };
+		B20000010000000000000005 /* CoolMacCore in Frameworks */ = {isa = PBXBuildFile; productRef = P10000010000000000000002 /* CoolMacCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C10000010000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A00000010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = T20000010000000000000001;
+			remoteInfo = CoolMacHelper;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		D10000010000000000000001 /* Embed Helper Tools */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Library/HelperTools;
+			dstSubfolderSpec = 1;
+			files = (
+				B10000010000000000000008 /* com.coolmac.helper in Embed Helper Tools */,
+			);
+			name = "Embed Helper Tools";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D10000010000000000000002 /* Embed LaunchDaemons */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Library/LaunchDaemons;
+			dstSubfolderSpec = 1;
+			files = (
+				B10000010000000000000009 /* com.coolmac.helper.plist in Embed LaunchDaemons */,
+			);
+			name = "Embed LaunchDaemons";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		F10000010000000000000001 /* CoolMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoolMacApp.swift; sourceTree = "<group>"; };
+		F10000010000000000000002 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		F10000010000000000000003 /* IOHIDTemperatureReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOHIDTemperatureReader.swift; sourceTree = "<group>"; };
+		F10000010000000000000004 /* SMCCommon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SMCCommon.swift; sourceTree = "<group>"; };
+		F10000010000000000000005 /* SMCReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SMCReader.swift; sourceTree = "<group>"; };
+		F10000010000000000000006 /* HelperClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperClient.swift; sourceTree = "<group>"; };
+		F10000010000000000000007 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		F10000010000000000000008 /* SMCWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SMCWriter.swift; sourceTree = "<group>"; };
+		F10000010000000000000009 /* HeartbeatWatchdog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeartbeatWatchdog.swift; sourceTree = "<group>"; };
+		F10000010000000000000010 /* com.coolmac.helper.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = com.coolmac.helper.plist; sourceTree = "<group>"; };
+		F10000010000000000000011 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F10000010000000000000012 /* CoolMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CoolMac.entitlements; sourceTree = "<group>"; };
+		F10000010000000000000013 /* StatusBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBarController.swift; sourceTree = "<group>"; };
+		F10000010000000000000014 /* SystemLoadReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemLoadReader.swift; sourceTree = "<group>"; };
+		F10000010000000000000015 /* ProcessSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessSampler.swift; sourceTree = "<group>"; };
+		F10000010000000000000016 /* ProcessTerminator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessTerminator.swift; sourceTree = "<group>"; };
+		F10000010000000000000017 /* ConfigStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigStore.swift; sourceTree = "<group>"; };
+		F10000010000000000000018 /* SleepWakeObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepWakeObserver.swift; sourceTree = "<group>"; };
+		F10000010000000000000019 /* CoolMacStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoolMacStore.swift; sourceTree = "<group>"; };
+		F10000010000000000000020 /* MainPopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainPopoverView.swift; sourceTree = "<group>"; };
+		F10000010000000000000021 /* HardwareOverviewCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareOverviewCard.swift; sourceTree = "<group>"; };
+		F10000010000000000000022 /* FanControlCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FanControlCard.swift; sourceTree = "<group>"; };
+		F10000010000000000000023 /* CurveEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurveEditorView.swift; sourceTree = "<group>"; };
+		F10000010000000000000024 /* TopProcessesCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopProcessesCard.swift; sourceTree = "<group>"; };
+		F10000010000000000000025 /* WhitelistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhitelistView.swift; sourceTree = "<group>"; };
+		F10000010000000000000026 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		F10000010000000000000027 /* ConflictDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConflictDetector.swift; sourceTree = "<group>"; };
+		F10000010000000000000028 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
+
+		F20000010000000000000001 /* CoolMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CoolMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F20000010000000000000002 /* com.coolmac.helper */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = com.coolmac.helper; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		E10000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000010000000000000007 /* CoolMacCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E20000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B20000010000000000000005 /* CoolMacCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G00000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				G10000010000000000000001 /* CoolMac */,
+				G10000010000000000000005 /* CoolMacHelper */,
+				G10000010000000000000006 /* Resources */,
+				G20000010000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G10000010000000000000001 /* CoolMac */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000011 /* Info.plist */,
+				F10000010000000000000012 /* CoolMac.entitlements */,
+				G10000010000000000000002 /* App */,
+				G10000010000000000000003 /* Hardware */,
+				G10000010000000000000004 /* Services */,
+				G10000010000000000000007 /* State */,
+				G10000010000000000000008 /* Views */,
+			);
+			path = CoolMac;
+			sourceTree = "<group>";
+		};
+		G10000010000000000000002 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000001 /* CoolMacApp.swift */,
+				F10000010000000000000002 /* AppDelegate.swift */,
+				F10000010000000000000013 /* StatusBarController.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		G10000010000000000000003 /* Hardware */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000003 /* IOHIDTemperatureReader.swift */,
+				F10000010000000000000004 /* SMCCommon.swift */,
+				F10000010000000000000005 /* SMCReader.swift */,
+				F10000010000000000000014 /* SystemLoadReader.swift */,
+				F10000010000000000000015 /* ProcessSampler.swift */,
+				F10000010000000000000027 /* ConflictDetector.swift */,
+			);
+			path = Hardware;
+			sourceTree = "<group>";
+		};
+		G10000010000000000000004 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000006 /* HelperClient.swift */,
+				F10000010000000000000016 /* ProcessTerminator.swift */,
+				F10000010000000000000017 /* ConfigStore.swift */,
+				F10000010000000000000018 /* SleepWakeObserver.swift */,
+				F10000010000000000000028 /* NotificationManager.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		G10000010000000000000007 /* State */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000019 /* CoolMacStore.swift */,
+			);
+			path = State;
+			sourceTree = "<group>";
+		};
+		G10000010000000000000008 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000020 /* MainPopoverView.swift */,
+				F10000010000000000000021 /* HardwareOverviewCard.swift */,
+				F10000010000000000000022 /* FanControlCard.swift */,
+				F10000010000000000000023 /* CurveEditorView.swift */,
+				F10000010000000000000024 /* TopProcessesCard.swift */,
+				F10000010000000000000025 /* WhitelistView.swift */,
+				F10000010000000000000026 /* SettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		G10000010000000000000005 /* CoolMacHelper */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000007 /* main.swift */,
+				F10000010000000000000008 /* SMCWriter.swift */,
+				F10000010000000000000009 /* HeartbeatWatchdog.swift */,
+			);
+			path = CoolMacHelper;
+			sourceTree = "<group>";
+		};
+		G10000010000000000000006 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				F10000010000000000000010 /* com.coolmac.helper.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		G20000010000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F20000010000000000000001 /* CoolMac.app */,
+				F20000010000000000000002 /* com.coolmac.helper */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T10000010000000000000001 /* CoolMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = L10000010000000000000001 /* Build configuration list for PBXNativeTarget "CoolMac" */;
+			buildPhases = (
+				S10000010000000000000001 /* Sources */,
+				E10000010000000000000001 /* Frameworks */,
+				D10000010000000000000001 /* Embed Helper Tools */,
+				D10000010000000000000002 /* Embed LaunchDaemons */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				TD0000010000000000000001 /* PBXTargetDependency */,
+			);
+			name = CoolMac;
+			packageProductDependencies = (
+				P10000010000000000000001 /* CoolMacCore */,
+			);
+			productName = CoolMac;
+			productReference = F20000010000000000000001 /* CoolMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+		T20000010000000000000001 /* CoolMacHelper */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = L20000010000000000000001 /* Build configuration list for PBXNativeTarget "CoolMacHelper" */;
+			buildPhases = (
+				S20000010000000000000001 /* Sources */,
+				E20000010000000000000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CoolMacHelper;
+			packageProductDependencies = (
+				P10000010000000000000002 /* CoolMacCore */,
+			);
+			productName = com.coolmac.helper;
+			productReference = F20000010000000000000002 /* com.coolmac.helper */;
+			productType = "com.apple.product-type.tool";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A00000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2630;
+				LastUpgradeCheck = 2630;
+			};
+			buildConfigurationList = L00000010000000000000001 /* Build configuration list for PBXProject "CoolMac" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = G00000010000000000000001;
+			packageReferences = (
+				PR0000010000000000000001 /* XCLocalSwiftPackageReference "Packages/CoolMacCore" */,
+			);
+			productRefGroup = G20000010000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T10000010000000000000001 /* CoolMac */,
+				T20000010000000000000001 /* CoolMacHelper */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		S10000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000010000000000000001 /* CoolMacApp.swift in Sources */,
+				B10000010000000000000002 /* AppDelegate.swift in Sources */,
+				B10000010000000000000010 /* StatusBarController.swift in Sources */,
+				B10000010000000000000003 /* IOHIDTemperatureReader.swift in Sources */,
+				B10000010000000000000004 /* SMCCommon.swift in Sources */,
+				B10000010000000000000005 /* SMCReader.swift in Sources */,
+				B10000010000000000000011 /* SystemLoadReader.swift in Sources */,
+				B10000010000000000000012 /* ProcessSampler.swift in Sources */,
+				B10000010000000000000024 /* ConflictDetector.swift in Sources */,
+				B10000010000000000000006 /* HelperClient.swift in Sources */,
+				B10000010000000000000013 /* ProcessTerminator.swift in Sources */,
+				B10000010000000000000014 /* ConfigStore.swift in Sources */,
+				B10000010000000000000015 /* SleepWakeObserver.swift in Sources */,
+				B10000010000000000000025 /* NotificationManager.swift in Sources */,
+				B10000010000000000000016 /* CoolMacStore.swift in Sources */,
+				B10000010000000000000017 /* MainPopoverView.swift in Sources */,
+				B10000010000000000000018 /* HardwareOverviewCard.swift in Sources */,
+				B10000010000000000000019 /* FanControlCard.swift in Sources */,
+				B10000010000000000000020 /* CurveEditorView.swift in Sources */,
+				B10000010000000000000021 /* TopProcessesCard.swift in Sources */,
+				B10000010000000000000022 /* WhitelistView.swift in Sources */,
+				B10000010000000000000023 /* SettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		S20000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B20000010000000000000001 /* main.swift in Sources */,
+				B20000010000000000000002 /* SMCWriter.swift in Sources */,
+				B20000010000000000000003 /* HeartbeatWatchdog.swift in Sources */,
+				B20000010000000000000004 /* SMCCommon.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		TD0000010000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = T20000010000000000000001 /* CoolMacHelper */;
+			targetProxy = C10000010000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		BC0000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 3G49MP67QS;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		BC0000010000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 3G49MP67QS;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		BC1000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = CoolMac/CoolMac.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3G49MP67QS;
+				INFOPLIST_FILE = CoolMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.coolmac.app;
+				PRODUCT_NAME = CoolMac;
+			};
+			name = Debug;
+		};
+		BC1000010000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = CoolMac/CoolMac.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3G49MP67QS;
+				INFOPLIST_FILE = CoolMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.coolmac.app;
+				PRODUCT_NAME = CoolMac;
+			};
+			name = Release;
+		};
+		BC2000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Manual;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3G49MP67QS;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.coolmac.helper;
+				PRODUCT_NAME = com.coolmac.helper;
+			};
+			name = Debug;
+		};
+		BC2000010000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Manual;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3G49MP67QS;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.coolmac.helper;
+				PRODUCT_NAME = com.coolmac.helper;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		L00000010000000000000001 /* Build configuration list for PBXProject "CoolMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC0000010000000000000001 /* Debug */,
+				BC0000010000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		L10000010000000000000001 /* Build configuration list for PBXNativeTarget "CoolMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC1000010000000000000001 /* Debug */,
+				BC1000010000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		L20000010000000000000001 /* Build configuration list for PBXNativeTarget "CoolMacHelper" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC2000010000000000000001 /* Debug */,
+				BC2000010000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		PR0000010000000000000001 /* XCLocalSwiftPackageReference "Packages/CoolMacCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/CoolMacCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		P10000010000000000000001 /* CoolMacCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = PR0000010000000000000001 /* XCLocalSwiftPackageReference "Packages/CoolMacCore" */;
+			productName = CoolMacCore;
+		};
+		P10000010000000000000002 /* CoolMacCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = PR0000010000000000000001 /* XCLocalSwiftPackageReference "Packages/CoolMacCore" */;
+			productName = CoolMacCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A00000010000000000000001 /* Project object */;
+}
