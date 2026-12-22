@@ -3,6 +3,11 @@ import OSLog
 
 /// 特权 root SMC 写入器（仅运行在 CoolMacHelper 内，严禁向 XPC 暴露裸键写入）
 final class SMCWriter {
+    private static let smcKeyNotFoundResult: UInt8 = 132
+    /// M1 Pro 实机 M0 证实写入 F*Md=1 存在 50ms~200ms 异步提交延迟，轮询上限 500ms
+    private static let manualModePollIntervalSeconds: TimeInterval = 0.05
+    private static let manualModeMaxPollChecks = 10
+
     private let logger = Logger(subsystem: "com.coolmac.helper", category: "SMCWriter")
     private var connection: SMCConnection?
 
@@ -145,49 +150,113 @@ final class SMCWriter {
         logger.info("已恢复 macOS 系统自动温控 fanCount=\(fanCount)")
     }
 
-    /// 切换全部风扇 F{i}Md = 1；若写错或回读 F{i}Md != 1（如 M3/M4 thermalmonitord 锁）则探测并写 Ftst = 1 后短重试
+    /// 切换全部风扇 F{i}Md = 1 并校验生效；兼容 Apple Silicon 异步提交延迟，仅在确实未生效时探测 Ftst 解锁
     private func ensureManualModeEnabled(conn: SMCConnection, fanCount: Int) throws {
-        var needsFtstUnlock = false
+        var writeFailures: [String] = []
         for index in 0..<fanCount {
             let key = "F\(index)Md"
             do {
                 try conn.writeDouble(key, value: 1)
-                let readBack = Int((try conn.readDouble(key)).rounded())
-                if readBack != 1 {
-                    needsFtstUnlock = true
-                }
             } catch {
-                needsFtstUnlock = true
+                writeFailures.append("\(key) 写入失败(\(error.localizedDescription))")
             }
         }
 
-        guard needsFtstUnlock else { return }
+        // 全部写成功时轮询回读，过滤 M1 Pro AppleSMC 50ms~200ms 异步提交窗口
+        let initialFailure: String?
+        if writeFailures.isEmpty {
+            initialFailure = waitForManualModeCommit(conn: conn, fanCount: fanCount)
+        } else {
+            initialFailure = writeFailures.joined(separator: "; ")
+        }
 
-        // 探测 Ftst 键是否存在；存在则写 Ftst = 1 并按 250ms 步进最多重试 5s
-        _ = try conn.getKeyInfo("Ftst")
+        guard let initialFailure else { return }
+        logger.warning("F*Md 直接切换手动模式未生效（\(initialFailure, privacy: .public)），探测 Ftst 解锁")
+
+        // 先单独探测 Ftst 键；无该键（result=132 / 0x84）时保留并抛出原始 F*Md 失败原因
+        do {
+            _ = try conn.getKeyInfo("Ftst")
+        } catch let SMCError.callFailed(key, _, _, smcResult)
+            where key == "Ftst" && smcResult == Self.smcKeyNotFoundResult {
+            logger.error("本机不支持 Ftst 键 (result=132)，原始失败: \(initialFailure, privacy: .public)")
+            throw SMCError.invalidValue(
+                key: "F*Md",
+                detail: "切换手动模式失败（\(initialFailure)），且本机不支持 Ftst 解锁"
+            )
+        } catch {
+            logger.error("探测 Ftst 失败: \(error.localizedDescription, privacy: .public)；原始失败: \(initialFailure, privacy: .public)")
+            throw SMCError.invalidValue(
+                key: "F*Md",
+                detail: "切换手动模式失败（\(initialFailure)），且探测 Ftst 失败（\(error.localizedDescription)）"
+            )
+        }
+
+        // 本机支持 Ftst 键（如 M3/M4 thermalmonitord 锁）：写 Ftst = 1 后按 250ms 步进最多重试 5s
         try conn.writeDouble("Ftst", value: 1)
         ftstUnlocked = true
-        logger.info("检测到系统锁（F*Md 拒写或回读 != 1），已写入 Ftst=1 解锁")
+        logger.info("检测到系统锁（\(initialFailure, privacy: .public)），已写入 Ftst=1 解锁")
 
         let maxAttempts = 20
+        var lastRetryFailure = initialFailure
         for attempt in 1...maxAttempts {
-            var allManual = true
+            var attemptFailures: [String] = []
             for index in 0..<fanCount {
                 let key = "F\(index)Md"
-                try? conn.writeDouble(key, value: 1)
-                let readBack = Int(((try? conn.readDouble(key)) ?? -1).rounded())
-                if readBack != 1 {
-                    allManual = false
+                do {
+                    try conn.writeDouble(key, value: 1)
+                } catch {
+                    attemptFailures.append("\(key) 写入失败(\(error.localizedDescription))")
                 }
             }
-            if allManual {
+            Thread.sleep(forTimeInterval: 0.25)
+            if attemptFailures.isEmpty {
+                attemptFailures = collectManualModeReadbackFailures(conn: conn, fanCount: fanCount)
+            }
+            if attemptFailures.isEmpty {
                 logger.info("Ftst 解锁后第 \(attempt) 次尝试成功进入手动模式")
                 return
             }
-            Thread.sleep(forTimeInterval: 0.25)
+            lastRetryFailure = attemptFailures.joined(separator: "; ")
         }
 
-        throw SMCError.invalidValue(key: "F*Md", detail: "写入 Ftst=1 后 5 秒内仍无法切换手动模式")
+        logger.error("写入 Ftst=1 后 5 秒内仍无法切换手动模式: \(lastRetryFailure, privacy: .public)")
+        throw SMCError.invalidValue(
+            key: "F*Md",
+            detail: "写入 Ftst=1 后 5 秒内仍无法切换手动模式（\(lastRetryFailure)）"
+        )
+    }
+
+    /// 轮询等待 F{i}Md=1 提交生效（已处于手动模式时 0ms 即返回，切换瞬间按 50ms 步进最多等 500ms）
+    private func waitForManualModeCommit(conn: SMCConnection, fanCount: Int) -> String? {
+        var lastFailures = collectManualModeReadbackFailures(conn: conn, fanCount: fanCount)
+        if lastFailures.isEmpty {
+            return nil
+        }
+        for _ in 0..<Self.manualModeMaxPollChecks {
+            Thread.sleep(forTimeInterval: Self.manualModePollIntervalSeconds)
+            lastFailures = collectManualModeReadbackFailures(conn: conn, fanCount: fanCount)
+            if lastFailures.isEmpty {
+                return nil
+            }
+        }
+        return lastFailures.joined(separator: "; ")
+    }
+
+    /// 回读全部风扇 F{i}Md，收集未生效（!= 1）或回读抛错的真实明细
+    private func collectManualModeReadbackFailures(conn: SMCConnection, fanCount: Int) -> [String] {
+        var failures: [String] = []
+        for index in 0..<fanCount {
+            let key = "F\(index)Md"
+            do {
+                let readBack = Int((try conn.readDouble(key)).rounded())
+                if readBack != 1 {
+                    failures.append("\(key) 回读=\(readBack)(期望 1)")
+                }
+            } catch {
+                failures.append("\(key) 回读失败(\(error.localizedDescription))")
+            }
+        }
+        return failures
     }
 
     private func ensureConnection() throws -> SMCConnection {

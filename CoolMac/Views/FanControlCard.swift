@@ -47,7 +47,11 @@ struct FanControlCard: View {
 
     @ViewBuilder
     private var statusBadge: some View {
-        if isLocked {
+        if store.isRuntimeHelperErrorActive {
+            Label("控速异常 · 只读回退", systemImage: "exclamationmark.triangle.fill")
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(.orange)
+        } else if isLocked {
             Label("未授权 · 只读锁定", systemImage: "lock.fill")
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.orange)
@@ -90,7 +94,11 @@ struct FanControlCard: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("温控模式：\(mode.displayName)")
                 .accessibilityAddTraits(selected ? .isSelected : [])
-                .accessibilityHint(isLocked ? "未授权，点击查看后台服务授权引导" : modeDescription(mode))
+                .accessibilityHint(
+                    store.isRuntimeHelperErrorActive
+                        ? "控速异常，点击重新尝试接管"
+                        : (isLocked ? "未授权，点击查看后台服务授权引导" : modeDescription(mode))
+                )
             }
         }
         .padding(3)
@@ -100,8 +108,11 @@ struct FanControlCard: View {
         )
     }
 
-    /// 未授权时明确提示无法控速与触发 95°C 满速保护；已授权时展示当前档位说明
+    /// 控速异常/未授权时区分展示回退说明；已授权时展示当前档位说明
     private var footerDescription: String {
+        if store.isRuntimeHelperErrorActive {
+            return "后台温控服务写入异常，已临时回退至 macOS 原生 SMC 自动温控；点击上方任意模式或顶部「重试控速」可重新尝试接管。"
+        }
         if isLocked {
             return "当前未授权后台控速服务，由 macOS 原生 SMC 自动温控（无法强制控速或触发 95°C 满速保护），点击上方任意模式可查看授权引导。"
         }

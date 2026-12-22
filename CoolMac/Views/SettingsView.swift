@@ -151,10 +151,14 @@ struct SettingsView: View {
             .disabled(isUnauthorized)
 
             if isUnauthorized {
-                Text("未授权后台服务时默认由 macOS 系统自动控速")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(
+                    store.isRuntimeHelperErrorActive
+                        ? "后台控速异常时已临时回退系统自动控速，可点击下方「重试控速」恢复"
+                        : "未授权后台服务时默认由 macOS 系统自动控速"
+                )
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(10)
@@ -264,16 +268,25 @@ struct SettingsView: View {
             }
 
             HStack(spacing: 8) {
-                Button(store.metrics.helperAuthState == .requiresApproval ? "前往系统设置开启" : "重新授权") {
-                    if store.metrics.helperAuthState == .requiresApproval {
-                        store.openLoginItemsSettings()
-                    } else {
-                        store.requestHelperAuthorization()
+                if store.isRuntimeHelperErrorActive {
+                    Button("重试控速") {
+                        store.retryFanControl()
                     }
+                    .controlSize(.small)
+                } else {
+                    Button(store.metrics.helperAuthState == .requiresApproval ? "前往系统设置开启" : "重新授权") {
+                        if store.metrics.helperAuthState == .requiresApproval {
+                            store.openLoginItemsSettings()
+                        } else {
+                            store.requestHelperAuthorization()
+                        }
+                    }
+                    .controlSize(.small)
                 }
-                .controlSize(.small)
 
-                if store.metrics.helperAuthState == .authorized || store.metrics.helperAuthState == .requiresApproval {
+                if store.metrics.helperAuthState == .authorized
+                    || store.metrics.helperAuthState == .requiresApproval
+                    || store.isRuntimeHelperErrorActive {
                     Button("卸载后台控速服务") {
                         store.showingUninstallHelperConfirm = true
                     }

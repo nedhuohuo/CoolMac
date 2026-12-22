@@ -179,6 +179,11 @@ final class CoolMacStore {
         hasDetectedFansOnce && metrics.fans.isEmpty
     }
 
+    /// SMAppService 已启用但 Helper 运行时 SMC 写入失败（用于区分「未授权」与「控速异常」）
+    var isRuntimeHelperErrorActive: Bool {
+        helperClient.serviceStatus == .enabled && runtimeHelperError != nil
+    }
+
     var menuBarVisualStatus: MenuBarVisualStatus {
         if (!isFanlessMac && metrics.safetyOverrideActive) || activeAlertCulprit != nil {
             return .critical
@@ -337,19 +342,32 @@ final class CoolMacStore {
     }
 
     func selectFanMode(_ mode: FanMode) {
-        // 未授权时点击非自动档位不报错，直接唤起浮窗内授权说明卡片
-        if mode != .auto && metrics.helperAuthState != .authorized {
+        let recoveringFromRuntimeError = isRuntimeHelperErrorActive
+        if recoveringFromRuntimeError {
+            // 已授权但运行时控速异常时，点击任意模式直接清错并重新尝试接管，不弹未授权引导
+            runtimeHelperError = nil
+            consecutiveHelperErrors = 0
+            lastAppliedPercent = nil
+            lastSentAutoRestore = false
+            refreshHelperStatus()
+        } else if mode != .auto && metrics.helperAuthState != .authorized {
+            // 未授权时点击非自动档位不报错，直接唤起浮窗内授权说明卡片
             showingAuthGuide = true
             return
         }
-        guard config.fanProfile.mode != mode else { return }
-        config.fanProfile.mode = mode
-        if mode == .auto {
-            conflictDismissed = false
-        } else {
-            lastTakeoverMode = mode
+
+        if config.fanProfile.mode != mode {
+            config.fanProfile.mode = mode
+            if mode == .auto {
+                conflictDismissed = false
+            } else {
+                lastTakeoverMode = mode
+            }
+            persistConfig()
+        } else if !recoveringFromRuntimeError {
+            return
         }
-        persistConfig()
+
         recomputeActiveBanner()
         reapplyFanControlFromLatestSample()
     }
@@ -390,6 +408,16 @@ final class CoolMacStore {
         if config.fanProfile.mode == .silent || config.fanProfile.mode == .balanced {
             reapplyFanControlFromLatestSample()
         }
+    }
+
+    /// 运行时 SMC 控速异常后手动清除错误态并重新尝试下发温控指令
+    func retryFanControl() {
+        runtimeHelperError = nil
+        consecutiveHelperErrors = 0
+        lastAppliedPercent = nil
+        lastSentAutoRestore = false
+        refreshHelperStatus()
+        reapplyFanControlFromLatestSample()
     }
 
     func requestHelperAuthorization() {
@@ -877,7 +905,10 @@ final class CoolMacStore {
                         try await self.helperClient.restoreAutoControl()
                         guard gen == self.fanCommandGeneration else { continue }
                         self.lastSentAutoRestore = true
-                        self.clearRuntimeHelperErrorIfNeeded()
+                        // 归还系统自动成功不代表手动控速已恢复，严禁清除 runtimeHelperError（避免 6s 闪烁振荡）
+                        if self.runtimeHelperError == nil {
+                            self.consecutiveHelperErrors = 0
+                        }
                     } catch {
                         guard gen == self.fanCommandGeneration else { continue }
                         self.lastSentAutoRestore = false
@@ -1007,6 +1038,9 @@ final class CoolMacStore {
         activeAlertCulprit = nil
         lastAppliedPercent = nil
         lastSentAutoRestore = false
+        // 休眠唤醒后清除历史运行时控速错误，允许下一拍重新试探接管
+        runtimeHelperError = nil
+        consecutiveHelperErrors = 0
         refreshHelperStatus()
         recomputeActiveBanner()
 

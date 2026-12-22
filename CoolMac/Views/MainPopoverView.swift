@@ -287,10 +287,17 @@ struct MainPopoverView: View {
                     title: "后台温控服务异常 · 当前只读监控",
                     detail: reason
                 ) {
-                    Button("重新授权") {
-                        store.requestHelperAuthorization()
+                    if store.isRuntimeHelperErrorActive {
+                        Button("重试控速") {
+                            store.retryFanControl()
+                        }
+                        .controlSize(.mini)
+                    } else {
+                        Button("重新授权") {
+                            store.requestHelperAuthorization()
+                        }
+                        .controlSize(.mini)
                     }
-                    .controlSize(.mini)
                 }
 
             case .authorized:
