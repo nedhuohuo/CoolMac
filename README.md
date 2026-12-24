@@ -17,6 +17,8 @@ Switch directly from the 360pt menu bar popover:
 | **Balanced (`均衡散热`)** *(Default)* | `40°C → 20%` · `55°C → 50%` · `68°C → 80%` · `78°C → 100%` | Daily thermal/noise balance |
 | **Full Speed (`极速散热`)** | Constant `100%` | Immediate full fan speed; smoothly ramps down when switching back to a curve mode |
 
+**Battery-aware cooling**  Silent and Balanced use the higher of the selected sensor’s fan target and a battery temperature floor. The floor rises linearly through `35°C → 0%`, `38°C → 50%`, `40°C → 75%`, and `43°C → 100%`. A zero floor leaves the main curve unchanged. Cooling or missing battery readings respect the existing ramp-down limit. Macs without batteries keep using the main curve alone. These points are CoolMac tuning defaults and do not define Apple battery safety limits.
+
 **Thermal smoothing & anti-hunting:**
 - **3 s sliding-window average** (`smoothingWindowSec = 3.0`) to ignore momentary sensor spikes.
 - **3°C ramp-down hysteresis** (`hysteresisDeltaC = 3.0`): ramps up immediately as temperature rises, waits for a 3°C drop below the latched temperature before stepping down.

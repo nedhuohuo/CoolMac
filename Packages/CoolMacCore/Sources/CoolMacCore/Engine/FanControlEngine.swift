@@ -9,6 +9,8 @@ public enum FanControlCommand: Equatable, Sendable {
 /// 单次采样周期温控评估结果
 public struct FanControlOutput: Equatable, Sendable {
     public let command: FanControlCommand
+    /// 仅当电池曲线要求比主曲线更高的转速时返回。
+    public let batteryFloorPercent: Double?
     public let smoothedTempC: Double?
     public let latchedTempC: Double?
     public let sensorErrorActive: Bool
@@ -19,9 +21,11 @@ public struct FanControlOutput: Equatable, Sendable {
         smoothedTempC: Double?,
         latchedTempC: Double?,
         sensorErrorActive: Bool,
-        safetyOverrideActive: Bool
+        safetyOverrideActive: Bool,
+        batteryFloorPercent: Double? = nil
     ) {
         self.command = command
+        self.batteryFloorPercent = batteryFloorPercent
         self.smoothedTempC = smoothedTempC
         self.latchedTempC = latchedTempC
         self.sensorErrorActive = sensorErrorActive
@@ -73,11 +77,13 @@ public struct FanControlEngine: Sendable {
     ///   - now: 单调递增时间戳（秒）
     ///   - coreTempC: SoC 核心峰值温度（始终用于 95°C 硬保护，以及默认传感器与非曲线模式的温度输入）
     ///   - controlTempC: 静音/均衡模式选用自定义传感器时的实时温度（未启用自定义传感器时忽略，缺失时不回退 coreTempC）
+    ///   - batteryTempC: 电池包温度，缺失时仅使用原曲线
     ///   - profile: 当前温控配置
     public mutating func step(
         now: TimeInterval,
         coreTempC: Double?,
         controlTempC: Double? = nil,
+        batteryTempC: Double? = nil,
         profile: FanProfile
     ) -> FanControlOutput {
         // 1. 最高优先级：始终监测 SoC 核心温度的 95°C 硬安全保护
@@ -85,6 +91,9 @@ public struct FanControlEngine: Sendable {
 
         // 2. 仅静音/均衡模式支持自定义传感器；切换传感器时清滑窗、锁存与异常计数，但保留 95°C 硬保护状态
         let usesCurveMode = profile.mode == .silent || profile.mode == .balanced
+        let batteryFloor = validateSample(batteryTempC).map {
+            FanCurveValidator.interpolate(tempC: $0, curve: PresetCurves.batteryFloor)
+        } ?? 0
         let targetSensorId = usesCurveMode ? profile.sensorId : PresetCurves.defaultSensorId
         if let active = activeControlSensorId, active != targetSensorId {
             tempWindow.removeAll()
@@ -128,7 +137,8 @@ public struct FanControlEngine: Sendable {
                 return makeOutput(command: .restoreAuto, smoothedTempC: currentSmoothedTemp())
             }
             if let prev = lastOutputPercent {
-                return makeOutput(command: .applyPercent(prev), smoothedTempC: currentSmoothedTemp())
+                // 短暂丢失主传感器时仍允许电池升温提速。
+                return applyCurveTarget(prev, batteryFloor: batteryFloor, smoothedTempC: currentSmoothedTemp())
             }
             return makeOutput(command: .restoreAuto, smoothedTempC: currentSmoothedTemp())
         }
@@ -185,7 +195,14 @@ public struct FanControlEngine: Sendable {
         }
 
         // 10. 分段线性插值 + 平滑降速限幅（升速直接跟随，降速每周期最多下调 8%）
-        let rawTarget = FanCurveValidator.interpolate(tempC: latched, curve: curve)
+        let target = FanCurveValidator.interpolate(tempC: latched, curve: curve)
+        return applyCurveTarget(target, batteryFloor: batteryFloor, smoothedTempC: smoothed)
+    }
+
+    private mutating func applyCurveTarget(
+        _ target: Double, batteryFloor: Double, smoothedTempC: Double?
+    ) -> FanControlOutput {
+        let rawTarget = max(target, batteryFloor)
         let finalTarget: Double
         if let prev = lastOutputPercent, rawTarget < prev {
             finalTarget = max(rawTarget, prev - Self.maxRampDownStepPercent)
@@ -193,7 +210,11 @@ public struct FanControlEngine: Sendable {
             finalTarget = rawTarget
         }
         lastOutputPercent = finalTarget
-        return makeOutput(command: .applyPercent(finalTarget), smoothedTempC: smoothed)
+        return makeOutput(
+            command: .applyPercent(finalTarget),
+            smoothedTempC: smoothedTempC,
+            batteryFloorPercent: batteryFloor > target ? batteryFloor : nil
+        )
     }
 
     private mutating func updateSafetyOverride(now: TimeInterval, coreTempC: Double?) {
@@ -243,13 +264,16 @@ public struct FanControlEngine: Sendable {
         }
     }
 
-    private func makeOutput(command: FanControlCommand, smoothedTempC: Double?) -> FanControlOutput {
+    private func makeOutput(
+        command: FanControlCommand, smoothedTempC: Double?, batteryFloorPercent: Double? = nil
+    ) -> FanControlOutput {
         FanControlOutput(
             command: command,
             smoothedTempC: smoothedTempC,
             latchedTempC: latchedTempC,
             sensorErrorActive: sensorErrorActive,
-            safetyOverrideActive: safetyOverrideActive
+            safetyOverrideActive: safetyOverrideActive,
+            batteryFloorPercent: batteryFloorPercent
         )
     }
 }

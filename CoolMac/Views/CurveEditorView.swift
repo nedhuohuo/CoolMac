@@ -62,6 +62,16 @@ struct CurveSettingsView: View {
                             )
                     )
 
+                if store.batteryTempC != nil {
+                    let points = PresetCurves.batteryFloor.map {
+                        "\(Int($0.tempC))°C → \(Int($0.fanPercent))%"
+                    }.joined(separator: " · ")
+                    Text("电池转速下限（与上方曲线取较高值）\n\(points)")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
                 Text(statusHint)
                     .font(.system(size: 10.5))
                     .foregroundStyle(.secondary)

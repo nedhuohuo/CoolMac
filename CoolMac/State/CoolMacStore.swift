@@ -151,6 +151,8 @@ final class CoolMacStore {
     var activeView: ActivePopoverView = .main
     var isPopoverVisible = false
     var hasCompletedFirstProcessSample = false
+    private(set) var batteryTempC: Double?
+    private(set) var batteryFloorPercent: Double?
     var isSensorErrorActive = false
     var isFanReadErrorActive = false
     var isMemoryPressureHigh = false
@@ -863,8 +865,11 @@ final class CoolMacStore {
             now: now,
             coreTempC: snapshot.corePeakC,
             controlTempC: controlTempC,
+            batteryTempC: snapshot.batteryTempC,
             profile: profileForEngine
         )
+        batteryTempC = snapshot.batteryTempC
+        batteryFloorPercent = engineOutput.batteryFloorPercent
         isSensorErrorActive = engineOutput.sensorErrorActive
         metrics.coreTempC = engineOutput.sensorErrorActive ? nil : snapshot.corePeakC
         metrics.safetyOverrideActive = engineOutput.safetyOverrideActive
@@ -919,7 +924,9 @@ final class CoolMacStore {
                 case .applyPercent(let percent):
                     self.lastSentAutoRestore = false
                     self.helperClient.startHeartbeat()
-                    if let last = self.lastAppliedPercent, abs(last - percent) < 0.5 {
+                    // 到达满速时即使差值不足 0.5%，也要下发精确的 100%。
+                    if let last = self.lastAppliedPercent, abs(last - percent) < 0.5,
+                       percent < 100 || last == 100 {
                         continue
                     }
                     do {
@@ -1025,6 +1032,9 @@ final class CoolMacStore {
 
     private func handleDidWake() {
         logger.notice("系统唤醒：清窗复位并重建 HID 缓存，2 秒后平滑恢复采样")
+        latestTempSnapshot = nil
+        batteryTempC = nil
+        batteryFloorPercent = nil
         fanEngine.resetForSleepWake()
         processTracker.resetForSleepWake()
         alertCoordinator.resetForSleepWake()

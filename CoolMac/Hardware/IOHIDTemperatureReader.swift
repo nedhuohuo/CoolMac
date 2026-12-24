@@ -1,5 +1,6 @@
 import CoreFoundation
 import Darwin
+import IOKit
 import Foundation
 import CoolMacCore
 
@@ -7,6 +8,7 @@ import CoolMacCore
 struct TemperatureSnapshot: Sendable {
     /// 全部有效 PMU tdie* 传感器峰值（默认核心温度 soc_peak）
     let corePeakC: Double?
+    var batteryTempC: Double?
     /// 经过实例去重与范围过滤的全部有效温度传感器列表
     let sensors: [SensorOption]
 }
@@ -91,6 +93,25 @@ final class IOHIDTemperatureReader {
 
     /// 采样温度传感器；dieOnly=true 时仅采样 PMU tdie* 传感器以降低折叠态 CPU 开销
     func readTemperatures(dieOnly: Bool = false) -> TemperatureSnapshot {
+        // 主传感器不可用或菜单折叠时也独立采集电池。
+        var snapshot = readHIDTemperatures(dieOnly: dieOnly)
+        snapshot.batteryTempC = readBatteryTemperature()
+        return snapshot
+    }
+
+    private func readBatteryTemperature() -> Double? {
+        let battery = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"))
+        guard battery != IO_OBJECT_NULL else { return nil }
+        defer { IOObjectRelease(battery) }
+        guard let raw = IORegistryEntryCreateCFProperty(
+            battery, "Temperature" as CFString, kCFAllocatorDefault, 0
+        )?.takeRetainedValue() as? NSNumber else { return nil }
+        // AppleSmartBattery 顶层 Temperature 以百分之一摄氏度记录。
+        let celsius = raw.doubleValue / 100
+        return FanControlEngine.validTemperatureRange.contains(celsius) ? celsius : nil
+    }
+
+    private func readHIDTemperatures(dieOnly: Bool) -> TemperatureSnapshot {
         guard let copyEvent, let getFloatValue else {
             return TemperatureSnapshot(corePeakC: nil, sensors: [])
         }

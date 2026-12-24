@@ -141,6 +141,8 @@ struct FanControlCard: View {
         let endTemp = Int(last.tempC.rounded())
         let endPct = Int(last.fanPercent.rounded())
         let endText = endPct >= 100 ? "\(endTemp)°C 满速" : "\(endTemp)°C 达 \(endPct)%"
-        return "\(prefix)：\(startTemp)°C 起转（\(startPct)%），\(endText)（可在「设置」微调曲线）。"
+        let summary = "\(prefix) · \(startTemp)°C 为 \(startPct)%，\(endText)。"
+        guard store.batteryTempC != nil else { return summary }
+        return summary + "主温度与电池温度分别计算，取较高转速。"
     }
 }

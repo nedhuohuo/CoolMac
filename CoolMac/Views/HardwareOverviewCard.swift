@@ -28,6 +28,22 @@ struct HardwareOverviewCard: View {
                 }
             }
 
+            if let battery = store.batteryTempC {
+                HStack(spacing: 5) {
+                    Label("电池温度", systemImage: "battery.75percent")
+                        .foregroundStyle(.secondary)
+                    Text(String(format: "%.1f°C", battery))
+                        .monospacedDigit()
+                    Spacer()
+                    if let floor = store.batteryFloorPercent, !store.isRuntimeHelperErrorActive, !store.isFanlessMac {
+                        Text(String(format: "电池调速 · 至少 %.0f%%", floor))
+                            .foregroundStyle(.orange)
+                    }
+                }
+                .font(.system(size: 11, weight: .medium))
+                .accessibilityElement(children: .combine)
+            }
+
             Divider()
 
             systemLoadRow

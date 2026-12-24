@@ -48,6 +48,14 @@ public struct CurvePoint: Codable, Equatable, Sendable {
 public enum PresetCurves {
     public static let defaultSensorId = "soc_peak"
 
+    /// 电池温度单独计算转速下限，不参与主传感器平滑或 SoC 硬保护。
+    public static let batteryFloor = [
+        CurvePoint(tempC: 35, fanPercent: 0),
+        CurvePoint(tempC: 38, fanPercent: 50),
+        CurvePoint(tempC: 40, fanPercent: 75),
+        CurvePoint(tempC: 43, fanPercent: 100)
+    ]
+
     public static let silent: [CurvePoint] = [
         CurvePoint(tempC: 45, fanPercent: 15),
         CurvePoint(tempC: 60, fanPercent: 40),

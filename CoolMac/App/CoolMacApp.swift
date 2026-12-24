@@ -61,6 +61,9 @@ enum CoolMacAppMain {
             print("SoC 峰值温度 (soc_peak): 读取失败 (nil)")
         }
 
+        if let battery = tempSnapshot.batteryTempC {
+            print(String(format: "电池温度: %.2f °C", battery))
+        }
         let dieSensors = tempSnapshot.sensors.filter(\.isDieSensor)
         print("有效传感器总数: \(tempSnapshot.sensors.count) (其中 PMU tdie*: \(dieSensors.count))")
         for sensor in dieSensors.prefix(6) {
